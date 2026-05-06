@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip3 install *)",
+      "Bash(python3 -c ' *)",
+      "Read(//private/tmp/**)",
+      "Bash(python3 -m venv test_venv)",
+      "Bash(/tmp/test_venv/bin/pip install *)",
+      "Bash(/tmp/test_venv/bin/python -c ' *)",
+      "Bash(PYTHONPATH=/Users/abner/codebase/school-district/backend /tmp/test_venv/bin/python -m etl --help)",
+      "Bash(PYTHONPATH=/Users/abner/codebase/school-district/backend /tmp/test_venv/bin/python *)",
+      "Bash(docker --version)",
+      "Bash(docker compose *)",
+      "Bash(curl -sf http://localhost:8000/api/health)",
+      "Bash(curl -sS localhost:8000/api/health)",
+      "Bash(python3 -m json.tool)",
+      "Bash(curl -sS localhost:8000/api/townships)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(f'{len\\(d\\)} townships'\\); [print\\(f'  {x[\\\\\"name\\\\\"]:20} {x[\\\\\"address_count\\\\\"]}'\\) for x in d[:5]]\")",
+      "Bash(curl -sS localhost:8000/api/addresses/1)",
+      "Bash(curl -sS localhost:8000/api/schools/1)",
+      "Bash(curl -sS 'http://localhost:8000/api/search?q=昌里&limit=5')",
+      "Bash(curl -sS -i 'http://localhost:8000/api/search?q=%E6%98%8C%E9%87%8C&limit=5')",
+      "Bash(curl -sf localhost:8000/api/health)",
+      "Bash(curl -sS localhost:8000/api/addresses/2445)",
+      "Bash(curl -sS localhost:8000/api/addresses/4139)",
+      "Bash(curl -sS localhost:8000/api/master.geojson)",
+      "Bash(curl -sS 'localhost:8000/api/poi/1?radius=500&types=subway,bus')",
+      "Bash(npm --version)",
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(echo \"PID=$!\")",
+      "Bash(disown)",
+      "Bash(curl -sS http://localhost:5173/)",
+      "Bash(curl -sS http://localhost:5173/api/health)",
+      "Bash(curl -sS http://localhost:5173/api/master.geojson)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(f'feature count: {len\\(d[\\\\\"features\\\\\"]\\)}'\\); print\\(f'first: {d[\\\\\"features\\\\\"][0][\\\\\"properties\\\\\"]}'\\)\")",
+      "Bash(curl -sS http://localhost:5173/api/addresses/1)",
+      "Bash(python -c ' *)",
+      "WebFetch(domain:lbs.amap.com)"
+    ]
+  }
+}

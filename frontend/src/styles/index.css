@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* AMap container needs explicit dimensions */
+.amap-container {
+  width: 100%;
+  height: 100%;
+  background: #f1f5f9;
+}
+
+/* hide AMap default copyright on tiny screens to claw back vertical space */
+@media (max-width: 640px) {
+  .amap-copyright,
+  .amap-logo {
+    display: none !important;
+  }
+}

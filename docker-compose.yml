@@ -1,0 +1,92 @@
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --default-authentication-plugin=caching_sha2_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "127.0.0.1:3306:3306"
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --maxmemory 200mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      retries: 5
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL_ASYNC: mysql+asyncmy://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}?charset=utf8mb4
+      DATABASE_URL_SYNC:  mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}?charset=utf8mb4
+      REDIS_URL: ${REDIS_URL}
+      AMAP_KEY_SERVER: ${AMAP_KEY_SERVER}
+      AMAP_KEY_SERVER_SK: ${AMAP_KEY_SERVER_SK}
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN}
+      DATA_DIR: ${DATA_DIR}
+    volumes:
+      - ./:/data:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/api/health').status==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_AMAP_KEY_WEB: ${AMAP_KEY_WEB}
+        VITE_AMAP_SECURITY_CODE: ${AMAP_KEY_WEB_SECURITY:-}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:5173:80"
+
+  etl:
+    build: ./backend
+    profiles: ["tools"]
+    environment:
+      DATABASE_URL_SYNC: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}?charset=utf8mb4
+      DATABASE_URL_ASYNC: mysql+asyncmy://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}?charset=utf8mb4
+      REDIS_URL: ${REDIS_URL}
+      AMAP_KEY_SERVER: ${AMAP_KEY_SERVER}
+      AMAP_KEY_SERVER_SK: ${AMAP_KEY_SERVER_SK}
+      DATA_DIR: ${DATA_DIR}
+    volumes:
+      - ./:/data:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+    entrypoint: ["python", "-m", "etl"]
+
+volumes:
+  mysql_data:
+  redis_data:
